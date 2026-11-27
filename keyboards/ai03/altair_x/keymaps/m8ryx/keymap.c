@@ -31,7 +31,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_SYM] = LAYOUT(
         _______, KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    _______, _______, KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    _______,
         /*        _______, LGUI_T(KC_GRV),  LALT_T(KC_LBRC), LCTL_T(LSFT(KC_LBRC)), LSFT_T(S(KC_9)), KC_MINS, _______, _______, KC_EQL,  RSFT_T(LSFT(KC_0)), RCTL_T(S(KC_RCBR)), RALT_T(KC_RBRC), RGUI_T(KC_BSLS), _______,*/
-                _______, LGUI_T(KC_GRV),  LALT_T(KC_LBRC), CTL_T(LSFT(KC_LBRC)), SFT_T(KC_LEFT_PAREN), KC_MINS, _______, _______, KC_EQL,  SFT_T(KC_RIGHT_PAREN), CTL_T(S(KC_RCBR)), RALT_T(KC_RBRC), RGUI_T(KC_BSLS), _______,
+        // Mod-taps drop Shift on tap, so these send the base key; hold Shift for { ( ) } < >.
+        _______, LGUI_T(KC_GRV),  LALT_T(KC_COMM), LCTL_T(KC_LBRC), LSFT_T(KC_9), KC_MINS, _______, _______, KC_EQL,  RSFT_T(KC_0), RCTL_T(KC_RBRC), RALT_T(KC_DOT), RGUI_T(KC_BSLS), _______,
         _______, KC_TILD, _______, _______, _______, KC_UNDS, QK_MAKE, QK_BOOT, KC_PLUS, _______, _______, _______, KC_PIPE, _______,
                                    _______, _______, _______, _______, _______, _______, _______, _______
     ),

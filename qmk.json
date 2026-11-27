@@ -1,4 +1,7 @@
 {
-    "userspace_version": "1.0",
-    "build_targets": []
+    "userspace_version": "1.1",
+    "build_targets": [
+        ["ai03/altair_x", "m8ryx"],
+        ["input_club/whitefox", "m8ryx"]
+    ]
 }
