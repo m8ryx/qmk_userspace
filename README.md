@@ -10,7 +10,7 @@ My keymaps, built outside the main QMK tree. This is a fork of the
 | Board | Keymap | MCU | Flash file | Layout |
 |---|---|---|---|---|
 | ai03 Altair X | [`m8ryx`](keyboards/ai03/altair_x/keymaps/m8ryx/) | RP2040, one per half | `.uf2` | Colemak-DH, home-row mods, six layers ([diagrams](keyboards/ai03/altair_x/keymaps/m8ryx/README.md#layers)) |
-| Input Club Whitefox | [`m8ryx`](keyboards/input_club/whitefox/keymaps/m8ryx/) | Kinetis MK20 | `.bin` | 65% |
+| Input Club Whitefox | [`m8ryx`](keyboards/input_club/whitefox/keymaps/m8ryx/) | Kinetis MK20 | `.bin` | 65%, same layers as the Altair ([diagrams](keyboards/input_club/whitefox/keymaps/m8ryx/README.md#layers)) |
 
 Only keymaps live here. The keyboard definitions come from upstream `qmk_firmware`, and
 build targets are listed in `qmk.json` (`qmk userspace-add -kb <board> -km m8ryx`).
@@ -68,7 +68,8 @@ Tag builds that have been flashed and lived with, not every green CI run. Pass `
 
 ## Layer diagrams
 
-The diagrams in the Altair X keymap README are generated from `keymap.c`:
+The diagrams in each keymap's README are generated from its `keymap.c`. Key widths for each
+board live in `viz/layers.py`.
 
 ```bash
 python3 viz/layers.py           # after editing keymap.c

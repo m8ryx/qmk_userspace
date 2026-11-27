@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
-"""Draw the Altair X m8ryx layers as text diagrams in the keymap README.
+"""Draw each m8ryx keymap's layers as text diagrams in its README.
 
-Reads keymap.c directly, so the README always describes what the firmware
-builds. Rewrites the block between the layer markers in the README.
+Reads keymap.c directly, so each README always describes what the firmware
+builds. Rewrites the block between the layer markers in each README.
 
-    python3 viz/layers.py           # update the README
-    python3 viz/layers.py --check   # exit 1 if the README is out of date (CI)
+    python3 viz/layers.py           # update the READMEs
+    python3 viz/layers.py --check   # exit 1 if any README is out of date (CI)
 """
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEYMAP_DIR = ROOT / "keyboards/ai03/altair_x/keymaps/m8ryx"
-KEYMAP = KEYMAP_DIR / "keymap.c"
-README = KEYMAP_DIR / "README.md"
 START, END = "<!-- layers:start -->", "<!-- layers:end -->"
 
-W = 7  # inner width of one key cell
+U = 8  # characters per 1u of key width, border included; a 1u key is 7 wide inside
 
 # Keys whose tap is swapped in process_record_user, so the keycode alone would mislabel them.
 TAP_OVERRIDES = {"MOUSE_CW": ("CapsWd", "Mouse")}
@@ -27,8 +24,10 @@ NAMES = {
     "SCLN": ";", "SLSH": "/", "QUOT": "'", "COMM": ",", "DOT": ".", "GRV": "`", "LBRC": "[",
     "RBRC": "]", "MINS": "-", "EQL": "=", "BSLS": "\\", "TILD": "~", "UNDS": "_", "PLUS": "+",
     "PIPE": "|", "PGUP": "PgUp", "PGDN": "PgDn", "HOME": "Home", "END": "End", "LEFT": "←",
-    "RGHT": "→", "UP": "↑", "DOWN": "↓", "LSFT": "Shift", "LGUI": "Gui", "LALT": "Alt",
-    "LCTL": "Ctrl", "CAPS": "Caps",
+    "RGHT": "→", "UP": "↑", "DOWN": "↓", "LSFT": "Shift", "RSFT": "Shift", "LGUI": "Gui",
+    "RGUI": "Gui", "LALT": "Alt", "RALT": "Alt", "LCTL": "Ctrl", "RCTL": "Ctrl", "CAPS": "Caps",
+    "MUTE": "Mute", "VOLU": "Vol+", "VOLD": "Vol-", "PSCR": "PrtSc", "SCRL": "ScrLk",
+    "PAUS": "Pause",
 }
 MODS = {
     "LGUI": "Gui", "RGUI": "Gui", "LALT": "Alt", "RALT": "Alt", "LCTL": "Ctrl", "RCTL": "Ctrl",
@@ -43,10 +42,30 @@ SPECIAL = {
     "MS_BTN1": "Btn1", "MS_BTN2": "Btn2", "MS_BTN3": "Btn3", "MS_BTN4": "Btn4",
 }
 
+# Physical rows as segments of key widths in units. A number between segments is a gap.
+# Widths come from each board's keyboard.json in qmk_firmware, which CI does not check out.
+ALTAIR_X = {
+    "dir": "keyboards/ai03/altair_x/keymaps/m8ryx",
+    "keys": 50,
+    "rows": [[[1] * 7, 0.375, [1] * 7]] * 3 + [[3, [1] * 4, 0.375, [1] * 4]],
+}
+WHITEFOX = {
+    "dir": "keyboards/input_club/whitefox/keymaps/m8ryx",
+    "keys": 68,
+    "rows": [
+        [[1] * 16],
+        [[1.5] + [1] * 12 + [1.5, 1]],
+        [[1.75] + [1] * 11 + [2.25, 1]],
+        [[2.25] + [1] * 10 + [1.75, 1, 1]],
+        [[1.25, 1.25, 1.25, 6.25, 1.25, 1.25], 0.5, [1, 1, 1]],
+    ],
+}
+BOARDS = [ALTAIR_X, WHITEFOX]
+
 
 def layer_name(define):
     n = define.lstrip("_")
-    return {"QWERTY": "QWERTY", "FN": "Fn"}.get(n, n.capitalize())
+    return {"QWERTY": "QWERTY", "FN": "Fn", "NOHRMOD": "NoHRMod"}.get(n, n.capitalize())
 
 
 def split_args(s):
@@ -80,6 +99,8 @@ def label(code):
         return (kc(m[2]), layer_name(m[1]))
     if m := re.fullmatch(r"MO\((\w+)\)", code):
         return (layer_name(m[1]), "hold")
+    if m := re.fullmatch(r"TO\((\w+)\)", code):
+        return (layer_name(m[1]), "switch")
     if m := re.fullmatch(r"(\w+?)_T\((\w+)\)", code):
         return (kc(m[2]), MODS.get(m[1], m[1]))
     if code in SPECIAL:
@@ -87,54 +108,50 @@ def label(code):
     return (kc(code), "")
 
 
-def parse(src):
+def parse(src, nkeys):
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
     src = re.sub(r"//[^\n]*", "", src)
     index = {m[1]: int(m[2]) for m in re.finditer(r"#define\s+(_\w+)\s+(\d+)", src)}
     layers = {}
-    for m in re.finditer(r"\[(_\w+)\]\s*=\s*LAYOUT\(", src):
+    for m in re.finditer(r"\[(_\w+)\]\s*=\s*LAYOUT\w*\(", src):
         depth, i = 1, m.end()
         while depth:
             depth += {"(": 1, ")": -1}.get(src[i], 0)
             i += 1
         keys = split_args(src[m.end():i - 1])
-        if len(keys) != 50:
-            raise SystemExit(f"{m[1]}: expected 50 keys, found {len(keys)}")
+        if len(keys) != nkeys:
+            raise SystemExit(f"{m[1]}: expected {nkeys} keys, found {len(keys)}")
         layers[index[m[1]]] = (layer_name(m[1]), keys)
     return [layers[i] for i in sorted(layers)]
 
 
-def cell(text):
-    return text[:W].center(W)
-
-
-def box(cells):
-    """Draw one row of keys as a closed box; cells are (tap, hold) pairs."""
-    n = len(cells)
+def box(cells, widths):
+    """Draw a run of adjacent keys as one closed box; cells are (tap, hold) pairs."""
+    inner = [round(w * U) - 1 for w in widths]
     return [
-        "┌" + "┬".join("─" * W for _ in range(n)) + "┐",
-        "│" + "│".join(cell(t) for t, _ in cells) + "│",
-        "│" + "│".join(cell(h) for _, h in cells) + "│",
-        "└" + "┴".join("─" * W for _ in range(n)) + "┘",
+        "┌" + "┬".join("─" * n for n in inner) + "┐",
+        "│" + "│".join(t[:n].center(n) for (t, _), n in zip(cells, inner)) + "│",
+        "│" + "│".join(h[:n].center(n) for (_, h), n in zip(cells, inner)) + "│",
+        "└" + "┴".join("─" * n for n in inner) + "┘",
     ]
 
 
-def draw(keys):
-    cells = [label(k) for k in keys]
-    gap = "   "
+def draw(board, keys):
+    cells = iter(label(k) for k in keys)
     lines = []
-    for r in range(3):
-        row = cells[r * 14:(r + 1) * 14]
-        lines += [a + gap + b for a, b in zip(box(row[:7]), box(row[7:]))]
-    # Thumbs sit under columns 3-6 on the left and 0-3 on the right.
-    indent = " " * (3 * (W + 1))
-    half = 7 * (W + 1) + 1
-    left, right = box(cells[42:46]), box(cells[46:50])
-    lines += [(indent + a).ljust(half) + gap + b for a, b in zip(left, right)]
+    for row in board["rows"]:
+        out = [""] * 4
+        for part in row:
+            if isinstance(part, list):
+                for i, piece in enumerate(box([next(cells) for _ in part], part)):
+                    out[i] += piece
+            else:
+                out = [o.ljust(len(o) + round(part * U)) for o in out]
+        lines += out
     return "\n".join(line.rstrip() for line in lines)
 
 
-def render(layers):
+def render(board, layers):
     out = [
         START,
         "<!-- Generated by viz/layers.py from keymap.c. Edit the keymap, then rerun the script. -->",
@@ -144,28 +161,37 @@ def render(layers):
         "",
     ]
     for i, (name, keys) in enumerate(layers):
-        out += [f"### {i} · {name}", "", "```text", draw(keys), "```", ""]
+        out += [f"### {i} · {name}", "", "```text", draw(board, keys), "```", ""]
     out.append(END)
     return "\n".join(out)
 
 
-def main():
-    block = render(parse(KEYMAP.read_text()))
-    readme = README.read_text()
+def update(board, check):
+    keymap_dir = ROOT / board["dir"]
+    readme_path = keymap_dir / "README.md"
+    block = render(board, parse((keymap_dir / "keymap.c").read_text(), board["keys"]))
+    readme = readme_path.read_text() if readme_path.exists() else ""
     if START in readme and END in readme:
         before, rest = readme.split(START, 1)
-        after = rest.split(END, 1)[1]
-        new = before + block + after
+        new = before + block + rest.split(END, 1)[1]
     else:
         new = readme.rstrip() + "\n\n## Layers\n\n" + block + "\n"
-    if "--check" in sys.argv:
+    rel = readme_path.relative_to(ROOT)
+    if check:
         if new != readme:
-            print(f"{README.relative_to(ROOT)} is out of date: run python3 viz/layers.py")
-            sys.exit(1)
-        print("layer diagrams are up to date")
-        return
-    README.write_text(new)
-    print(f"wrote {README.relative_to(ROOT)}")
+            print(f"{rel} is out of date: run python3 viz/layers.py")
+            return False
+        print(f"{rel} is up to date")
+        return True
+    readme_path.write_text(new)
+    print(f"wrote {rel}")
+    return True
+
+
+def main():
+    check = "--check" in sys.argv
+    ok = all([update(board, check) for board in BOARDS])
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
