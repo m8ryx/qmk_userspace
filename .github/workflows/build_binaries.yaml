@@ -1,6 +1,13 @@
 name: Build QMK firmware
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    # Doc-only pushes would rebuild against newer QMK master and replace `latest`.
+    paths-ignore:
+      - '**.md'
+      - 'viz/**'
+      - '.github/workflows/layer_docs.yaml'
+  workflow_dispatch:
 
 permissions:
   contents: write

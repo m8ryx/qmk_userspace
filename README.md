@@ -1,59 +1,73 @@
-# QMK Userspace
+# m8ryx QMK userspace
 
-This is a template repository which allows for an external set of QMK keymaps to be defined and compiled. This is useful for users who want to maintain their own keymaps without having to fork the main QMK repository.
+My keymaps, built outside the main QMK tree. This is a fork of the
+[qmk/qmk_userspace](https://github.com/qmk/qmk_userspace) template; its
+[README](https://github.com/qmk/qmk_userspace#readme) covers the general mechanics, and the
+[QMK docs](https://docs.qmk.fm/newbs_external_userspace) cover external userspace in depth.
 
-## Howto configure your build targets
+## Keyboards
 
-1. Run the normal `qmk setup` procedure if you haven't already done so -- see [QMK Docs](https://docs.qmk.fm/#/newbs) for details.
-1. Fork this repository
-1. Clone your fork to your local machine
-1. Enable userspace in QMK config using `qmk config user.overlay_dir="$(realpath qmk_userspace)"`
-1. Add a new keymap for your board using `qmk new-keymap`
-    * This will create a new keymap in the `keyboards` directory, in the same location that would normally be used in the main QMK repository. For example, if you wanted to add a keymap for the Planck, it will be created in `keyboards/planck/keymaps/<your keymap name>`
-    * You can also create a new keymap using `qmk new-keymap -kb <your_keyboard> -km <your_keymap>`
-    * Alternatively, add your keymap manually by placing it in the location specified above.
-    * `layouts/<layout name>/<your keymap name>/keymap.*` is also supported if you prefer the layout system
-1. Add your keymap(s) to the build by running `qmk userspace-add -kb <your_keyboard> -km <your_keymap>`
-    * This will automatically update your `qmk.json` file
-    * Corresponding `qmk userspace-remove -kb <your_keyboard> -km <your_keymap>` will delete it
-    * Listing the build targets can be done with `qmk userspace-list`
-1. Commit your changes
+| Board | Keymap | MCU | Flash file | Layout |
+|---|---|---|---|---|
+| ai03 Altair X | [`m8ryx`](keyboards/ai03/altair_x/keymaps/m8ryx/) | RP2040, one per half | `.uf2` | Colemak-DH, home-row mods, six layers ([diagrams](keyboards/ai03/altair_x/keymaps/m8ryx/README.md#layers)) |
+| Input Club Whitefox | [`m8ryx`](keyboards/input_club/whitefox/keymaps/m8ryx/) | Kinetis MK20 | `.bin` | 65% |
 
-## Howto build with GitHub
+Only keymaps live here. The keyboard definitions come from upstream `qmk_firmware`, and
+build targets are listed in `qmk.json` (`qmk userspace-add -kb <board> -km m8ryx`).
 
-1. In the GitHub Actions tab, enable workflows
-1. Push your changes above to your forked GitHub repository
-1. Look at the GitHub Actions for a new actions run
-1. Wait for the actions run to complete
-1. Inspect the Releases tab on your repository for the latest firmware build
+## Building
 
-## Howto build locally
+**GitHub Actions (normal path).** Every push that touches more than docs builds every
+target in `qmk.json` against upstream `qmk_firmware` master and replaces the `latest`
+release with the new files. Pushes that only change Markdown or `viz/` skip the build, so
+`latest` keeps matching the last keymap change. Run the workflow by hand from the Actions tab
+to rebuild anyway.
 
-1. Run the normal `qmk setup` procedure if you haven't already done so -- see [QMK Docs](https://docs.qmk.fm/#/newbs) for details.
-1. Fork this repository
-1. Clone your fork to your local machine
-1. `cd` into this repository's clone directory
-1. Set global userspace path: `qmk config user.overlay_dir="$(realpath .)"` -- you MUST be located in the cloned userspace location for this to work correctly
-    * This will be automatically detected if you've `cd`ed into your userspace repository, but the above makes your userspace available regardless of your shell location.
-1. Compile normally: `qmk compile -kb your_keyboard -km your_keymap` or `make your_keyboard:your_keymap`
+**Locally, in Docker.** No toolchain to install. Run as yourself, or git refuses the repo
+and the build dies with `multiple target patterns`:
 
-Alternatively, if you configured your build targets above, you can use `qmk userspace-compile` to build all of your userspace targets at once.
-
-## Extra info
-
-If you wish to point GitHub actions to a different repository, a different branch, or even a different keymap name, you can modify `.github/workflows/build_binaries.yml` to suit your needs.
-
-To override the `build` job, you can change the following parameters to use a different QMK repository or branch:
-```
-    with:
-      qmk_repo: qmk/qmk_firmware
-      qmk_ref: master
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v ~/Projects/QMK/qmk_firmware:/qmk_firmware \
+  -v ~/Projects/QMK/qmk_userspace:/qmk_userspace \
+  -e QMK_USERSPACE=/qmk_userspace -w /qmk_firmware \
+  ghcr.io/qmk/qmk_cli qmk compile -kb ai03/altair_x -km m8ryx
 ```
 
-If you wish to manually manage `qmk_firmware` using git within the userspace repository, you can add `qmk_firmware` as a submodule in the userspace directory instead. GitHub Actions will automatically use the submodule at the pinned revision if it exists, otherwise it will use the default latest revision of `qmk_firmware` from the main repository.
+The firmware file lands in this folder (gitignored).
 
-This can also be used to control which fork is used, though only upstream `qmk_firmware` will have support for external userspace until other manufacturers update their forks.
+## Flashing the Altair X
 
-1. (First time only) `git submodule add https://github.com/qmk/qmk_firmware.git`
-1. (To update) `git submodule update --init --recursive`
-1. Commit your changes to your userspace repository
+1. Download the build: `gh release download latest -R m8ryx/qmk_userspace -p 'ai03_altair_x*' --clobber`
+2. Put the half with the USB cable into the bootloader: Space + `Boot` on the Sym layer, or
+   hold the bootmagic key while plugging in (Tab on the left half, the top inner key on the
+   right).
+3. Copy the `.uf2` to the `RPI-RP2` drive that appears. The half reboots when the copy finishes.
+4. Move the cable and repeat for the other half. Both halves take the same file.
+
+If `RPI-RP2` never mounts, check `journalctl -k` for `usb_storage` failing to load: after a
+kernel update without a reboot, new modules won't load until you restart.
+
+## Releases
+
+`latest` is overwritten on every push. Once a build has been on the board for a while and
+feels right, keep it as a tag with its firmware attached:
+
+```bash
+gh release create altair-x-YYYY-MM-DD -R m8ryx/qmk_userspace --target <commit> \
+  --title "Altair X YYYY-MM-DD" --notes "<what changed>" ai03_altair_x_m8ryx.uf2
+```
+
+Tag builds that have been flashed and lived with, not every green CI run. Pass `-R`, because
+`gh` in a fork defaults to the upstream repo.
+
+## Layer diagrams
+
+The diagrams in the Altair X keymap README are generated from `keymap.c`:
+
+```bash
+python3 viz/layers.py           # after editing keymap.c
+python3 viz/layers.py --check   # what the Layer docs workflow runs
+```
+
+The Layer docs workflow fails if the README and `keymap.c` disagree.
