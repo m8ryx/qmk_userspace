@@ -43,7 +43,12 @@ The firmware file lands in this folder (gitignored).
    hold the bootmagic key while plugging in (Tab on the left half, the top inner key on the
    right).
 3. Copy the `.uf2` to the `RPI-RP2` drive that appears. The half reboots when the copy finishes.
-4. Move the cable and repeat for the other half. Both halves take the same file.
+
+That's all a keymap change needs. The half on USB runs the keymap for both sides; the other
+half only scans its keys and reports them over the cable between the halves, so it keeps working on its
+older firmware. Reflash the other half too (same file, cable moved to it) when you want the
+two in sync, or if a QMK upgrade makes it act up, because the two halves' link protocol can
+change between QMK versions.
 
 If `RPI-RP2` never mounts, check `journalctl -k` for `usb_storage` failing to load: after a
 kernel update without a reboot, new modules won't load until you restart.
