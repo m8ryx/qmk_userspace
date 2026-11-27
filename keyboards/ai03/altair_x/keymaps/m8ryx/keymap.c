@@ -7,30 +7,31 @@
 #define _QWERTY 1
 #define _FN 2
 #define _SYM 3
-#define _VI 4
-#define _MOUSE 5
-#define _SCROLL 6
+#define _MOUSE 4
+#define _SCROLL 5
+
+// Tap for Caps Word, hold for Mouse. KC_CAPS is a placeholder: see process_record_user.
+#define MOUSE_CW LT(_MOUSE, KC_CAPS)
 
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT(
-        LT(MO(_QWERTY), KC_TAB),  KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,    DT_UP, DT_PRNT, KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN,    KC_SLSH,
+        LT(_QWERTY, KC_TAB),  KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,    DT_UP, DT_PRNT, KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN,    KC_BSLS,
         MEH_T(KC_ESC), LGUI_T(KC_A), LALT_T(KC_R),LCTL_T(KC_S),LSFT_T(KC_T), HYPR_T(KC_G),    DT_DOWN, XXXXXXX, HYPR_T(KC_M), RSFT_T(KC_N), RCTL_T(KC_E), RALT_T(KC_I), RGUI_T(KC_O), MEH_T(KC_QUOT),
-        MO(_SCROLL), KC_X,    KC_C,    KC_D,    KC_V,    KC_Z, _______, _______, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, LT(MO(_MOUSE), KC_ENT),
-                                   MO(_VI), MO(_FN), LT(MO(_SCROLL),KC_BSPC), LT(MO(_SYM), KC_SPC), LT(MO(_SYM), KC_SPC), LT(MO(_SCROLL), KC_ENT), MO(_FN),  KC_DEL
+        MOUSE_CW, KC_X,    KC_C,    KC_D,    KC_V,    KC_Z, _______, _______, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, LT(_MOUSE, KC_ENT),
+                                   KC_LGUI, MO(_FN), LT(_SCROLL, KC_BSPC), LT(_SYM, KC_SPC), LT(_SYM, KC_SPC), KC_ENT, MO(_FN),  KC_DEL
     ),
 
     [_QWERTY] = LAYOUT(
         KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    QK_LAYER_LOCK, QK_LAYER_LOCK, KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
         MEH_T(KC_ESC), KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    XXXXXXX, XXXXXXX, KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
         KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    XXXXXXX, XXXXXXX, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_ENT,
-                                   KC_LGUI, MO(_FN), KC_BSPC, LT(MO(_SYM), KC_SPC), LT(MO(_SYM), KC_SPC), KC_ENT, MO(_FN),  KC_DEL
+                                   KC_LGUI, MO(_FN), KC_BSPC, LT(_SYM, KC_SPC), LT(_SYM, KC_SPC), KC_ENT, MO(_FN),  KC_DEL
     ),
 
     [_SYM] = LAYOUT(
         _______, KC_1,    KC_2,    KC_3,    KC_4,    KC_5,    _______, _______, KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    _______,
-        /*        _______, LGUI_T(KC_GRV),  LALT_T(KC_LBRC), LCTL_T(LSFT(KC_LBRC)), LSFT_T(S(KC_9)), KC_MINS, _______, _______, KC_EQL,  RSFT_T(LSFT(KC_0)), RCTL_T(S(KC_RCBR)), RALT_T(KC_RBRC), RGUI_T(KC_BSLS), _______,*/
         // Mod-taps drop Shift on tap, so these send the base key; hold Shift for { ( ) } < >.
         _______, LGUI_T(KC_GRV),  LALT_T(KC_COMM), LCTL_T(KC_LBRC), LSFT_T(KC_9), KC_MINS, _______, _______, KC_EQL,  RSFT_T(KC_0), RCTL_T(KC_RBRC), RALT_T(KC_DOT), RGUI_T(KC_BSLS), _______,
         _______, KC_TILD, _______, _______, _______, KC_UNDS, QK_MAKE, QK_BOOT, KC_PLUS, _______, _______, _______, KC_PIPE, _______,
@@ -38,21 +39,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_FN] = LAYOUT(
-        _______, _______, _______, KC_PGUP, _______, _______, _______, _______, _______, _______, KC_UP, _______, _______, _______,
+        _______, _______, _______, KC_PGUP, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
         _______, _______, KC_HOME, KC_PGDN, KC_END,  _______, _______, _______, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, _______, _______,
         _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10, KC_F11, KC_F12, _______,
                                    _______, _______, _______, _______, _______, _______, _______, _______
     ),
 
-    [_VI] = LAYOUT(
-        _______, _______, _______, KC_PGUP, _______, _______, _______, _______, _______, _______, KC_UP,   _______, _______, _______,
-        _______, _______, KC_HOME, KC_PGDN, KC_END,  _______, _______, _______, KC_H, KC_J, KC_K, KC_L, _______, _______,
-        _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  _______,
-                                   _______, _______, _______, _______, _______, _______, _______, _______
-    ),
-
     [_MOUSE] = LAYOUT(
-        MS_ACL0, MS_ACL1, MS_ACL2, MS_WHLU, _______, _______, QK_LAYER_LOCK, QK_LAYER_LOCK, _______, _______, _______, _______, _______, _______,
+        MS_ACL0, MS_ACL1, MS_ACL2, _______, _______, _______, QK_LAYER_LOCK, QK_LAYER_LOCK, _______, _______, _______, _______, _______, _______,
         _______, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, _______, _______, _______, MS_LEFT, MS_DOWN, MS_UP, MS_RGHT, _______, _______,
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
                                    _______, MO(_SCROLL), MS_BTN3, MS_BTN1, MS_BTN2, MS_BTN4, _______, _______
@@ -65,3 +59,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                    _______, _______, _______, _______, _______, _______, _______, _______
     ),
 };
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case MOUSE_CW:
+            // LT() can only tap basic keycodes, so swap the tap for Caps Word.
+            if (record->tap.count && record->event.pressed) {
+                caps_word_toggle();
+                return false;
+            }
+            break;
+    }
+    return true;
+}
