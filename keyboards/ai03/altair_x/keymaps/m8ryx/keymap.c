@@ -17,9 +17,9 @@
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT(
-        LT(_QWERTY, KC_TAB),  KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,    DT_UP, DT_PRNT, KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN,    KC_BSLS,
+        LT(_QWERTY, KC_TAB),  KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,    DT_UP, DT_PRNT, KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN,    KC_SLSH,
         MEH_T(KC_ESC), LGUI_T(KC_A), LALT_T(KC_R),LCTL_T(KC_S),LSFT_T(KC_T), HYPR_T(KC_G),    DT_DOWN, XXXXXXX, HYPR_T(KC_M), RSFT_T(KC_N), RCTL_T(KC_E), RALT_T(KC_I), RGUI_T(KC_O), MEH_T(KC_QUOT),
-        MOUSE_CW, KC_X,    KC_C,    KC_D,    KC_V,    KC_Z, _______, _______, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, LT(_MOUSE, KC_ENT),
+        MOUSE_CW, KC_X,    KC_C,    KC_D,    KC_V,    KC_Z, _______, _______, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_BSLS, LT(_MOUSE, KC_ENT),
                                    KC_LGUI, MO(_FN), LT(_SCROLL, KC_BSPC), LT(_SYM, KC_SPC), LT(_SYM, KC_SPC), KC_ENT, MO(_FN),  KC_DEL
     ),
 
